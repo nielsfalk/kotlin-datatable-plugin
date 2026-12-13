@@ -1,0 +1,16 @@
+{
+  "name": "opencode-datatable-skill",
+  "version": "0.1.0",
+  "description": "OpenCode skill and /datatable command for the io.github.nielsfalk.datatable Gradle plugin",
+  "type": "module",
+  "exports": {
+    ".": "./plugin/index.ts"
+  },
+  "files": [
+    "plugin",
+    "skill"
+  ],
+  "dependencies": {
+    "@opencode/plugin": "latest"
+  }
+}

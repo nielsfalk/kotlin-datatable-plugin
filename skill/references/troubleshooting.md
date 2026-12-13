@@ -1,0 +1,20 @@
+# Troubleshooting
+
+Map the first real error to a cause. Fix one cause, rerun `./gradlew generateDataTables`, then the test.
+
+| Error | Cause | Fix |
+| --- | --- | --- |
+| `Unresolved reference: Data` | Scanned source set does not include the file, or generation did not run | Check `sourceSets` names against `status`; run `generateDataTables`; make sure the annotation source set is reachable |
+| `Unresolved reference: <GeneratedName>` | Generated sources not compiled yet | Wire `dependsOn("generateDataTables")` on the compile task for that source set |
+| `no sourceSets with names [...] found in [...]` | Typo or a source set that does not exist in that module | Use names from the warning list or `status` output |
+| `formatDataTables` changes nothing | File is outside the scanned source sets, or rows use `\|` | Fix `sourceSets`; replace `\|` with `ǀ` |
+| `Plugin [id: 'io.github.nielsfalk.datatable'] was not found` | No `gradlePluginPortal()` in `pluginManagement`, or a module has a version while the root does not | Add the repository; declare the version once in the root with `apply false` |
+| `compileKotlin` task not found | KMP or Android module | Use `compileKotlinJvm` or the target's compile task |
+| Configuration-cache error mentioning `afterEvaluate` | Plugin is not configuration-cache safe | Rerun with `--no-configuration-cache` and warn the user |
+| Duplicate `Data` class or duplicate generated class | Annotation generated in two source sets, or stale output | `./gradlew clean generateDataTables`; keep one scanned hierarchy |
+| Type mismatch in a table row | Mixed types in one column | Make all values in the column the same type |
+| `assert` prints no expression values | Power assert not applied | Add `kotlin("plugin.power-assert")` with the Kotlin version |
+| Kotest test class not collected | Kotest not on the test runtime, or framework mismatch | Check the module's test dependencies, resolving `libs.*` aliases |
+| `ǀ` renders but parsing fails | File encoding or an ASCII `\|` slipped in | Save as UTF-8 and replace `\|` with `ǀ` |
+
+If the same error survives two fixes, stop and show the error plus the relevant build file excerpt instead of retrying.

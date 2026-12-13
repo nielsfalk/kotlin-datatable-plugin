@@ -127,6 +127,17 @@ For nice reformatting execute
 
 ![kodee-electrified.png](kodee-electrified.png)
 
+## Agent skill for OpenCode
+
+Let your agent install and use data tables for you. One-time setup:
+
+```sh
+opencode plugin add github:nielsfalk/kotlin-datatable-plugin
+```
+
+Then use `/datatable install`, `/datatable smoke`, `/datatable status`, or `/datatable convert` in OpenCode.
+See [skill/README.md](skill/README.md).
+
 ## Suggested Snippet for AGENTS.md or GUIDELINES.md
 
 With the following snippet your coding-agent should produce state-of-the-art tests
