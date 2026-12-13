@@ -40,20 +40,42 @@ By writing and executing:
 ```
 > ⚠️ Since it is not possible to overwrite the pipe operator in Kotlin `ǀ` is used because it almost looks like `|`
 
-For parameterized tests it is recommended to separate in- and output parameters with `ǀǀ`
+The separator is `ǀ` (U+01C0, "latin letter dental click"): `ǀ` `ǀǀ`
+
+- Copy-paste is always fine (keep a snippet around)
+- macOS: ⌃⌘Space (Character Viewer), search "dental click"
+- Windows: no Alt code; use Character Map (`charmap`), or type `01C0` in Word/RichEdit, then Alt+X
+- Linux (GTK/IBus): Ctrl+Shift+U, `1c0`, Enter
+- IntelliJ: a live template (e.g. `dt`) keeps it one keystroke away
+
+For parameterized tests it is recommended to separate in- and output parameters with `ǀǀ`.
+
 The list can be iterated in the context of the data-row with the `each` function.
+
 ```kotlin
 .each {
     println("yourVal1 = ${yourVal1}")
 }
 ```
-Types are inferred.
+> Types are inferred!
+
+## Why `DataTables` instead of Kotest `withData` or JUnit `@ParameterizedTest`?
+
+Use this plugin `when` (you want) {
+ - typed rows as real Kotlin expressions -> the generated data class carries named properties, and the column types are inferred from the literals across all rows (no `row[0] as String`)
+ - to separate input from expected output visually -> with `ǀǀ`
+ - the alignment kept for you -> `./gradlew formatDataTables`
+ - the same data tables in `commonTest` of a KMP-project -> see the [kmp sample](/samples/data-table-sample-kmp) and the [wiring section below](#use-it-in-your-project)
+ - you use Kotest -> `each` is a plain map over the rows, so inside a spec each row becomes its own named test in the report(!)\
+}
 
 ## Kotlin Proposal
 
 > **@JetBrains** Please implement the possibility to overwrite the pipe operator and if you want to make this plugin obsolete and bring Spock-Syntax as an official compiler plugin with its automatic formatting as you did it back then with the real Spock framework and the IntelliJ-Groovy-Plugin. I'd appreciate it :)
 
 ## Use it in your project
+
+### JVM
 
 In your build.gradle.kts you need to add the plugin
 ```kotlin
@@ -65,12 +87,35 @@ tasks.named("compileKotlin") {
     dependsOn("generateDataTables")
 }
 ```
+
+### KMP
+
+A KMP project has no `compileKotlin` task. Wire the generation in front of each compile task that should see the generated sources, like the [kmp sample](samples/data-table-sample-kmp/) does for `compileKotlinJvm`:
+
+```kotlin
+plugins {
+    id("io.github.nielsfalk.datatable") version "0.2.1"
+}
+
+tasks.named("compileKotlinJvm") {
+    dependsOn("generateDataTables")
+}
+
+dataTableScanner {
+    // by default only main, commonMain, test and commonTest
+    // are scanned. Add every source set whose @Data blocks 
+    // you want generated.
+    sourceSets = listOf("commonTest", "jsTest")
+}
+```
 And now you can start writing and executing
+
 ```kotlin
 @Data("val1", "val2") YourGeneratedDataClass {
       "one" ǀ "two"
 }
 ```
+
 For nice reformatting execute
 
 `./gradlew formatDataTables`
