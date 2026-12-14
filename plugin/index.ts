@@ -6,6 +6,7 @@ const skillPath = fileURLToPath(new URL("../skill/SKILL.md", import.meta.url))
 
 const workflows: Record<string, string> = {
   install: "Install",
+  nice: "Nice",
   smoke: "Smoke",
   status: "Status",
   convert: "Convert",
@@ -22,7 +23,7 @@ function promptFor(args: string) {
     return `${load} **${workflow}** workflow.${rest ? `\n\nAdditional arguments: ${rest}` : ""}`
   }
   if (name) {
-    return `${load} **Status** workflow and report that \`${name}\` is not a subcommand. Available: install, smoke, status, convert.`
+    return `${load} **Status** workflow and report that \`${name}\` is not a subcommand. Available: install, nice, smoke, status, convert.`
   }
   return `${load} **Activate** workflow. Use data tables for parameterized tests for the rest of this session whenever parameterization fits.`
 }
@@ -48,7 +49,7 @@ export default Plugin.define({
       await ctx.command.transform((editor) => {
         editor.add({
           name: "datatable",
-          description: "Kotlin data tables: install | smoke | status | convert",
+          description: "Kotlin data tables: install | nice | smoke | status | convert",
           execute: async ({ sessionID, prompt, delivery }) => {
             await ctx.session.prompt({
               ...prompt,

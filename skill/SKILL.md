@@ -34,16 +34,51 @@ The separator is `ǀ` (U+01C0, "latin letter dental click"), never ASCII `|`. `�
 
 Use data tables whenever a test needs parameterization for the rest of this session. Prefer a table over copy-pasted test cases, data providers, or `@ParameterizedTest`. Do not run install or edit build files unless asked.
 
+## Versions
+
+Never pin a version in a build file or snippet. Resolve it when the workflow runs, then show the result.
+
+- **datatables**: `<latest>` from
+  `https://plugins.gradle.org/m2/io/github/nielsfalk/datatable/io.github.nielsfalk.datatable.gradle.plugin/maven-metadata.xml`
+- **Kotest**: `<release>` from `https://repo1.maven.org/maven2/io/kotest/kotest-runner-junit5/maven-metadata.xml`, stable only (skip `-RC`, `-M`, `-Beta`, `-Alpha`, `-eap`)
+- **JUnit Platform**: highest stable from `https://repo1.maven.org/maven2/org/junit/platform/junit-platform-launcher/maven-metadata.xml`
+- **power-assert**: the project Kotlin version
+- **KSP** (KMP only): the `com.google.devtools.ksp:symbol-processing-gradle-plugin` version built for the project Kotlin version
+
+Resolve the Kotlin version once, from the root plugin, the catalog, or the module. If those disagree, stop and ask. Power-assert and KSP always use that one value.
+
+Compatibility gate before writing:
+
+- Kotlin < 2.0 → Kotest 5.9.x, not 6.x
+- Kotlin 2.x → Kotest 6.x
+- no KSP build for the Kotlin version → ask which side to relax
+
+Read what the project already uses, then show one table and ask one question:
+
+```text
+artifact            current   latest
+datatable           0.2.0     0.2.1
+kotest-*            6.2.3     6.2.7
+junit-platform     1.13.4    6.1.3
+power-assert        2.1.20    2.1.20 (kotlin)
+```
+
+Offer: align everything to latest, choose per family, or cancel. A major bump (Kotest 5 → 6, JUnit 5 → 6) is its own question with the breaking-change warning; default to the installed major.
+
+One version per family: all `io.kotest:*` artifacts share one version, all `org.junit.platform:*` share one version.
+
+Catalog rules: append missing entries to `gradle/libs.versions.toml`; never rewrite the file; reuse an existing alias. Keep comments and ordering.
+
+Registry check: before editing, confirm the plugin portal and Maven Central are reachable. If not, stop with nothing changed.
+
 ## Install
 
 Follow these steps in order. Ask questions in one batch, with the stated defaults.
 
-1. **Preflight.** Read `settings.gradle.kts` or `settings.gradle`; stop if only Groovy DSL (`.gradle`) is used. Check `./gradlew` exists. Detect the Kotlin version (catalog `[versions]` or `kotlin("...") version`). Warn if it is newer than the plugin's Kotlin line (2.1) or if `org.gradle.configuration-cache=true` in `gradle.properties` (this plugin still uses `afterEvaluate`).
+1. **Preflight.** Read `settings.gradle.kts` or `settings.gradle`; stop if only Groovy DSL (`.gradle`) is used. Check `./gradlew` exists and both registries are reachable. Resolve the Kotlin version with **Versions** and apply its compatibility gate. Warn if `org.gradle.configuration-cache=true` in `gradle.properties` (this plugin still uses `afterEvaluate`).
 2. **Pick modules.** Parse `include(":...")` and ignore nested builds (directories with their own `settings.gradle.kts`). If more than one module, ask which modules should get the plugin. Default: all modules that already have Kotlin and tests.
-3. **Find the latest version.** Read `<latest>` from
-   `https://plugins.gradle.org/m2/io/github/nielsfalk/datatable/io.github.nielsfalk.datatable.gradle.plugin/maven-metadata.xml`.
-   If the lookup fails, ask the user for the version instead of guessing.
-4. **Handle an existing install.** If `io.github.nielsfalk.datatable` is already applied, read its version. If older than latest, offer an upgrade; if current, skip the plugin edits but continue.
+3. **Find the latest version.** Resolve it with **Versions**. If the lookup fails, ask the user for the version instead of guessing.
+4. **Handle an existing install.** If `io.github.nielsfalk.datatable` is already applied, compare it with latest in the **Versions** table. If older, offer an upgrade; if current, skip the plugin edits but continue.
 5. **Tests only?** Ask; default **yes**. Yes means only test source sets are scanned.
 6. **Source sets.** Read the module's real source sets. If there are only the default ones (`main`, `test`, or `commonMain`, `commonTest`), skip this question. Otherwise ask which source sets to scan. Defaults:
    - tests only: `commonTest`, `test`
@@ -57,7 +92,7 @@ Single module, inline version:
 
 ```kotlin
 plugins {
-    id("io.github.nielsfalk.datatable") version "0.2.1"
+    id("io.github.nielsfalk.datatable") version "<latest>"
 }
 
 tasks.named("compileKotlin") {
@@ -69,7 +104,7 @@ Multimodule: version once in the root, applied without version in modules. In th
 
 ```kotlin
 plugins {
-    id("io.github.nielsfalk.datatable") version "0.2.1" apply false
+    id("io.github.nielsfalk.datatable") version "<latest>" apply false
 }
 ```
 
@@ -85,7 +120,7 @@ With a version catalog (`gradle/libs.versions.toml`):
 
 ```toml
 [versions]
-datatable = "0.2.1"
+datatable = "<latest>"
 
 [plugins]
 datatable = { id = "io.github.nielsfalk.datatable", version.ref = "datatable" }
@@ -110,6 +145,22 @@ dataTableScanner {
 ```
 
 Compile wiring: JVM `compileKotlin`; KMP the main compile task of the chosen target, e.g. `compileKotlinJvm`; Android unit tests use the `test` source set and `testDebugUnitTest`.
+
+## Nice
+
+Complete test setup for one module: Kotest, power-assert, data tables, and a green smoke test. Reuse **Install** for preflight, module choice, source sets, and the version table.
+
+1. Resolve versions with **Versions** and confirm the table.
+2. Add `kotlin("plugin.power-assert")` with the project Kotlin version. In a multimodule build, declare it once in the root with `apply false`.
+3. Add the Kotest stack for the resolved major and the module type:
+   - **Kotest 6, JVM**: `kotest-runner-junit5`, `kotest-assertions-core`, `junit-platform-launcher`, and `tasks.withType<Test>().configureEach { useJUnitPlatform() }`
+   - **Kotest 6, KMP**: the `io.kotest` Gradle plugin plus Google KSP (KSP first in the plugins block), `kotest-framework-engine` and `kotest-assertions-core` in the selected common test source set, `runner-junit5` plus `junit-platform-launcher` in JVM test source sets
+   - **Kotest 5.9.x**: the same runner, assertions, and engine artifacts without the 6.x Gradle plugin and KSP setup
+   All `io.kotest:*` dependencies use the same version.
+4. Add the datatables plugin, scanner config, and compile wiring from **Install**.
+5. Preview the diff, then write.
+6. Run **Smoke** for the same module and source set.
+7. Report the resolved versions, changed files, the smoke test file, and the rerun command.
 
 ## Smoke
 
@@ -168,17 +219,20 @@ class DataTableSmokeTest {
 
 Read-only. For each module report:
 
-- plugin version and whether it is outdated
+- the **Versions** table: datatables, Kotest, JUnit Platform, power-assert, each with current and latest
 - scanner config: `testSourcesOnly`, `sourceSets`, `eachFunctions`
 - smoke test present or missing
-- power-assert on or off
 - configuration cache warning, if active
+
+Call out drift: outdated datatables, mixed `io.kotest:*` versions, a KSP version that does not match Kotlin, power-assert that does not match Kotlin.
 
 Example:
 
 ```text
 :app
-  plugin     0.2.1 (latest 0.2.1)
+  plugin     0.2.0 (latest 0.2.1)
+  kotest     6.2.3 (latest 6.2.7)
+  junit      1.13.4 (latest 6.1.3)
   scanner    testSourcesOnly=true, sourceSets=[], each=[each]
   smoke      src/test/kotlin/.../DataTableSmokeTest.kt
   powerassert on (kotlin 2.1.20)

@@ -6,6 +6,9 @@ Map the first real error to a cause. Fix one cause, rerun `./gradlew generateDat
 | --- | --- | --- |
 | `Unresolved reference: Data` | Scanned source set does not include the file, or generation did not run | Check `sourceSets` names against `status`; run `generateDataTables`; make sure the annotation source set is reachable |
 | `Unresolved reference: <GeneratedName>` | Generated sources not compiled yet | Wire `dependsOn("generateDataTables")` on the compile task for that source set |
+| Mixed `io.kotest:*` versions | One artifact was added with a different version | Show the versions, ask, then align all Kotest artifacts to one version |
+| No KSP build for the Kotlin version | Latest Kotest 6 KMP setup has no matching KSP | Ask whether to relax the Kotlin version or the Kotest version |
+| Plugin portal or Maven Central unreachable | Network or proxy down | Stop before editing; do not write a guessed version |
 | `no sourceSets with names [...] found in [...]` | Typo or a source set that does not exist in that module | Use names from the warning list or `status` output |
 | `formatDataTables` changes nothing | File is outside the scanned source sets, or rows use `\|` | Fix `sourceSets`; replace `\|` with `ǀ` |
 | `Plugin [id: 'io.github.nielsfalk.datatable'] was not found` | No `gradlePluginPortal()` in `pluginManagement`, or a module has a version while the root does not | Add the repository; declare the version once in the root with `apply false` |
