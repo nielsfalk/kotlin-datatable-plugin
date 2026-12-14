@@ -44,6 +44,7 @@ Never pin a version in a build file or snippet. Resolve it when the workflow run
 - **JUnit Platform**: highest stable from `https://repo1.maven.org/maven2/org/junit/platform/junit-platform-launcher/maven-metadata.xml`
 - **power-assert**: the project Kotlin version
 - **KSP** (KMP only): the `com.google.devtools.ksp:symbol-processing-gradle-plugin` version built for the project Kotlin version
+- **Gradle** (wrapper updates): latest stable from `https://services.gradle.org/versions/current`
 
 Resolve the Kotlin version once, from the root plugin, the catalog, or the module. If those disagree, stop and ask. Power-assert and KSP always use that one value.
 
@@ -161,6 +162,21 @@ Complete test setup for one module: Kotest, power-assert, data tables, and a gre
 5. Preview the diff, then write.
 6. Run **Smoke** for the same module and source set.
 7. Report the resolved versions, changed files, the smoke test file, and the rerun command.
+
+## Update
+
+Find and apply updates for Kotlin, the Gradle wrapper, the datatable plugin, Kotest, and the skill itself.
+
+1. **Preflight.** Read the build dialect, wrapper, and registries with **Versions**. List the target modules (ignore nested builds). Check `git status --porcelain` for every file this run could edit; if any is dirty, name it and stop. Without git, warn and continue with byte snapshots.
+2. **Current versions per module.** Kotlin (root plugin, catalog, module), datatable plugin, every `io.kotest:*` artifact, power-assert, KSP, wrapper. Show one `module → current` view and flag modules that disagree.
+3. **Latest versions.** Use **Versions** for Kotlin, Kotest, JUnit Platform, Gradle, and the datatable plugin. For the skill, run `opencode plugin check`; fall back to `package.json` on the installed ref.
+4. **Table and questions.** Show `artifact | current | target` with the bump kind (patch, minor, major). If nothing is outdated, print the table and stop. Otherwise ask one yes/no per available update with the recommendation set to true. A major bump is a separate question with the breaking-change warning.
+5. **Consistency gate.** Kotest must run on a Kotlin at or above its compiled `kotlin-stdlib` (read `kotest-framework-engine-<version>.module`). Power-assert always equals Kotlin. KSP must exist for the Kotlin version when KMP is involved. If the selection is inconsistent, ask one combined question: add the missing pieces or revise the selection. Never write an inconsistent set.
+6. **Apply in order.** Gradle wrapper → datatable plugin → Kotest (Gradle plugin, engine, runner, assertions, KSP) → Kotlin and power-assert → skill last. Append missing catalog entries, reuse aliases, keep comments and ordering.
+7. **Invariant check.** After writing, confirm exactly one version per family, that Kotlin matches power-assert and KSP, and that no stale version remains. Fail before running Gradle.
+8. **Validate.** Run `./gradlew generateDataTables`, then `./gradlew buildEnvironment`. Compare the resolved Kotlin and Kotest with the targets. Do not run tests.
+9. **On failure.** Restore only the files this run touched from their byte snapshots, leaving unrelated changes alone. Report the failing pair and the first error. Do not downgrade automatically.
+10. **Report, then self-update.** Print before/after versions, changed files, and skipped updates. Finally run `opencode plugin update opencode-datatable-skill` (or print the exact re-add command if the package is not found). Say that the new skill applies after the plugin reloads.
 
 ## Smoke
 

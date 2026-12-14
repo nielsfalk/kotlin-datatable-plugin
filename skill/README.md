@@ -23,13 +23,14 @@ opencode plugin add github:nielsfalk/kotlin-datatable-plugin#main
 | `/datatable` | Activates the skill for the session: use data tables whenever a test needs parameterization |
 | `/datatable install` | Adds `io.github.nielsfalk.datatable` to the selected modules, configures source sets, wires generation |
 | `/datatable nice` | Full test setup: latest Kotest, power-assert, latest data tables, then a green smoke test |
+| `/datatable update` | Detects updates for Kotlin, Gradle wrapper, datatable plugin, Kotest, and the skill; asks per update |
 | `/datatable smoke` | Ensures the plugin, writes one `DataTableSmokeTest`, runs `generateDataTables formatDataTables` and the test |
 | `/datatable status` | Reports versions and drift, scanner config, smoke test, power assert |
 | `/datatable convert` | Rewrites 3+ structurally identical tests into a data table, after showing the diff |
 
 `install` and `nice` ask for module, tests-only (default yes), and source sets before editing anything. They show the diff first.
 
-Versions are never pinned. Every workflow fetches the latest stable release and shows a `current → latest` table before writing. If artifacts in one family disagree, it asks which version to use. A major upgrade (Kotest 5 → 6, JUnit 5 → 6) is a separate question.
+Versions are never pinned. Every workflow fetches the latest stable release and shows a `current → latest` table before writing. If artifacts in one family disagree, it asks which version to use. A major upgrade (Kotest 5 → 6, JUnit 5 → 6) is a separate question. `update` asks once per available update and validates with `generateDataTables` plus `buildEnvironment`.
 
 ## Requirements
 
