@@ -268,6 +268,15 @@ Read-only CI check. Never formats and never writes.
 4. Do not run tests. Do not run `formatDataTables`.
 5. Print the failing module and task, the first error, and the matching `references/troubleshooting.md` row. Exit non-zero.
 
+## Format
+
+Only invokes the Gradle task. No tests, no preview, no questions.
+
+1. Confirm `formatDataTables` exists: `./gradlew help --task formatDataTables`. If it is missing, report it and suggest **Install**; stop.
+2. From the build root run `./gradlew generateDataTables formatDataTables` for the whole build.
+3. On failure, report the first error and the matching `references/troubleshooting.md` row. No retry, no rollback.
+4. Report `git diff --stat` for changed `.kt` files. If the diff is empty, say "already formatted".
+
 ## Status
 
 Read-only. For each module report:

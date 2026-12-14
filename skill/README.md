@@ -23,6 +23,7 @@ opencode plugin add github:nielsfalk/kotlin-datatable-plugin#main
 | `/datatable` | Activates the skill for the session: use data tables whenever a test needs parameterization |
 | `/datatable add` | Creates one table in an existing test file: name, columns, rows, assertion |
 | `/datatable check` | Read-only CI check: `generateDataTables` plus test compilation, non-zero on failure |
+| `/datatable format` | Runs `generateDataTables formatDataTables` for the whole build, reports changed files |
 | `/datatable install` | Adds `io.github.nielsfalk.datatable` to the selected modules, configures source sets, wires generation |
 | `/datatable nice` | Full test setup: latest Kotest, power-assert, latest data tables, then a green smoke test |
 | `/datatable update` | Detects updates for Kotlin, Gradle wrapper, datatable plugin, Kotest, and the skill; asks per update |
