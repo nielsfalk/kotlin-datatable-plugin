@@ -231,6 +231,43 @@ class DataTableSmokeTest {
 9. Run the narrowest test task: `test` (JVM), `jvmTest` or `jsBrowserTest` (KMP), `testDebugUnitTest` (Android).
 10. Report the generated file (`build/generated/dataTable-<sourceSet>/___*.kt`), the test file, the test name, and the command to rerun it.
 
+## Add
+
+Create one data table in an existing test file. Interactive, one prompt batch.
+
+1. Run **Install** first if the plugin is missing.
+2. Pick the module and the scanned test source set (defaults from **Install**).
+3. Ask for: the existing test file or class, the table call-site name, columns as `name type`, 1–3 seed rows, and the assertion line. If one column is the expected value, default the assertion to `<actual> == <expected>`.
+4. Refuse a call-site name that already exists in that file or package.
+5. Match the file's style: inside a Kotest spec, use the spec's DSL; in a plain test, insert into the test method. Insert:
+
+```kotlin
+@Data("input", "expected") <Name> {
+    "one" ǀ 1
+}.each {
+    assert(<assertion>)
+}
+```
+
+6. Use `ǀ`, and put `ǀǀ` before the expected column when there is one.
+7. Show the diff, then write.
+8. Run `./gradlew generateDataTables formatDataTables`.
+9. Run the narrow test for that class (`test --tests`, `jvmTest --tests`, `jsBrowserTest --tests`). Fix failures with `references/troubleshooting.md`.
+10. Report the test file, the generated file, the test name, and the rerun command.
+
+## Check
+
+Read-only CI check. Never formats and never writes.
+
+1. Select every module that applies the datatable plugin. If none, report it and exit 0.
+2. Run `./gradlew generateDataTables`. Any failure fails the check.
+3. Compile test sources only:
+   - JVM: `testClasses`
+   - Android unit tests: `compileDebugUnitTestKotlin`
+   - KMP: `compileTestKotlin<CapitalizedTarget>` for each target behind the scanned test source sets
+4. Do not run tests. Do not run `formatDataTables`.
+5. Print the failing module and task, the first error, and the matching `references/troubleshooting.md` row. Exit non-zero.
+
 ## Status
 
 Read-only. For each module report:

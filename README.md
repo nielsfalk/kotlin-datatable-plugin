@@ -135,7 +135,7 @@ Let your agent install and use data tables for you. One-time setup:
 opencode plugin add github:nielsfalk/kotlin-datatable-plugin
 ```
 
-Then use `/datatable install`, `/datatable nice`, `/datatable update`, `/datatable smoke`, `/datatable status`, or `/datatable convert` in OpenCode.
+Then use `/datatable add`, `/datatable check`, `/datatable install`, `/datatable nice`, `/datatable update`, `/datatable smoke`, `/datatable status`, or `/datatable convert` in OpenCode.
 See [skill/README.md](skill/README.md).
 
 ## Suggested Snippet for AGENTS.md or GUIDELINES.md
