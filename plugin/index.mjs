@@ -1,10 +1,9 @@
-import { Plugin, Skill } from "@opencode/plugin"
 import { readFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 
 const skillPath = fileURLToPath(new URL("../skill/SKILL.md", import.meta.url))
 
-const workflows: Record<string, string> = {
+const workflows = {
   add: "Add",
   check: "Check",
   format: "Format",
@@ -16,7 +15,7 @@ const workflows: Record<string, string> = {
   convert: "Convert",
 }
 
-function promptFor(args: string) {
+function promptFor(args) {
   const trimmed = args.trim()
   const [name] = trimmed.split(/\s+/)
   const workflow = workflows[name]
@@ -32,7 +31,7 @@ function promptFor(args: string) {
   return `${load} **Activate** workflow. Use data tables for parameterized tests for the rest of this session whenever parameterization fits.`
 }
 
-export default Plugin.define({
+export default {
   id: "nielsfalk.datatable",
   async setup(ctx) {
     try {
@@ -41,11 +40,11 @@ export default Plugin.define({
 
       await ctx.skill.transform((editor) => {
         editor.add({
-          id: Skill.ID.make("datatable"),
-          name: Skill.Name.make("Kotlin Data Tables"),
+          id: "datatable",
+          name: "Kotlin Data Tables",
           description:
             "Install, smoke-test, inspect, or convert Kotlin data tables for the io.github.nielsfalk.datatable Gradle plugin. Use for data tables, parameterized tests, table-driven tests, or Spock-style tests.",
-          path: Skill.Info.fields.path.make(skillPath),
+          path: skillPath,
           content,
         })
       })
@@ -68,4 +67,4 @@ export default Plugin.define({
       console.error("datatable: failed to register skill or command", error)
     }
   },
-})
+}

@@ -56,7 +56,7 @@ Copy `SKILL.md` to `.opencode/skills/datatable/SKILL.md` in your project. The sk
 ## Layout
 
 ```text
-plugin/index.ts                 registers the skill and the /datatable command
+plugin/index.mjs                 registers the skill and the /datatable command
 skill/SKILL.md                  the skill body and workflows
 skill/references/troubleshooting.md
 ```

@@ -4,13 +4,10 @@
   "description": "OpenCode skill and /datatable command for the io.github.nielsfalk.datatable Gradle plugin",
   "type": "module",
   "exports": {
-    ".": "./plugin/index.ts"
+    ".": "./plugin/index.mjs"
   },
   "files": [
     "plugin",
     "skill"
-  ],
-  "dependencies": {
-    "@opencode/plugin": "latest"
-  }
+  ]
 }
