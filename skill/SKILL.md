@@ -304,7 +304,7 @@ Example:
 
 Only when explicitly asked. Do not convert during Activate or Install.
 
-Convert 3 or more structurally identical test cases (same body, different literals) into one table. Skip tests with side effects, shared mutable state, or ordering dependencies. Cap at 20 rows. Show the before/after diff, apply one test class per run, run the tests before and after, and revert the file if they fail.
+Convert 2 or more structurally identical test cases (same body, different literals) into one table. Skip tests with side effects, shared mutable state, or ordering dependencies. Cap at 20 rows. Show the before/after diff, apply one test class per run, run the tests before and after, and revert the file if they fail.
 
 ## Authoring rules
 
