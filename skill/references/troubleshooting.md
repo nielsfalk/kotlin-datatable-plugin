@@ -19,5 +19,12 @@ Map the first real error to a cause. Fix one cause, rerun `./gradlew generateDat
 | `assert` prints no expression values | Power assert not applied | Add `kotlin("plugin.power-assert")` with the Kotlin version |
 | Kotest test class not collected | Kotest not on the test runtime, or framework mismatch | Check the module's test dependencies, resolving `libs.*` aliases |
 | `ǀ` renders but parsing fails | File encoding or an ASCII `\|` slipped in | Save as UTF-8 and replace `\|` with `ǀ` |
+| `generatedDataTables` does not regenerate after a source edit (UP-TO-DATE)|0.2.x task has no `@InputFiles`|`./gradlew :<module>:generatedDataTables` \n `--rerun-tasks` or `:clean generateDataTables`|
+| Format added `null` / `"colN"` / `Any` cells |Row had fewer columns than the header|Delete the added cells, complete the row, rerun|
+|Table is ignored (no generated class)|Import line is not exactly `import de.nielsfalk.dataTables.Data`|Fir the import; no alias, no trailing comment|
+| `conflicting data table parameter names`|Same call-site name in one package with different columns| Rename the call site or align the columns|
+|`Unresolved reference: each`|`eachFunctions` was customized|Use the configured function name or restore `eachFunctions = listOf("each")|
+|Generated block is truncated after a string containing `{` or `}`|Brace counting is character-based|Remove braces from cell strings (known limit, fell free to open an issue :)|
 
 If the same error survives two fixes, stop and show the error plus the relevant build file excerpt instead of retrying.
+Also feel free to open Issues.

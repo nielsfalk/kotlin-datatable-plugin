@@ -1,6 +1,6 @@
 ---
-name: Kotlin Data Tables
-description: Install, smoke-test, inspect, or convert Kotlin data tables for the io.github.nielsfalk.datatable Gradle plugin. Use for data tables, parameterized tests, table-driven tests, or Spock-style tests.
+name: kotlin-data-tables
+description: smoke-test, inspect, or convert Kotlin data tables for the io.github.nielsfalk.datatable Gradle plugin. Use for data tables, parameterized tests, table-driven tests, or Spock-style tests. Installs the plugin if not already installed.
 ---
 
 # Kotlin Data Tables
@@ -314,6 +314,10 @@ Convert 2 or more structurally identical test cases (same body, different litera
 - Import `de.nielsfalk.dataTables.Data`; the annotation is generated, not shipped in the plugin artifact.
 - Iterate with `.each { }`. Respect a custom `eachFunctions` config if present.
 - Run `./gradlew formatDataTables` after editing tables.
+- Use at least 2 columns. A one-column `@Data`-block will not generate a row API.
+- Every row has the same number of columns as the header. `formatDataTables` pads short rows with `null` (rows), `"colN"` (header), `Any` (types) and can change the inferred types.
+- Keep the import exactly `import de.nielsfalk.dataTables.Data` on its own line; the scanner matches that line literally.
+- No commas in column names or cell values; no `{` or `}` in cell strings.
 
 ## Troubleshooting
 
